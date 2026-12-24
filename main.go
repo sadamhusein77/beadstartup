@@ -1,10 +1,11 @@
 package main
 
 import (
+	"be-adstartup/handler"
 	"be-adstartup/user"
-	"fmt"
 	"log"
 
+	"github.com/gin-gonic/gin"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )
@@ -17,22 +18,15 @@ func main() {
 		log.Fatal(err.Error())
 	}
 
-	fmt.Println("Connection Successfully")
+	userRepository := user.NewRepository(db)
+	userService := user.NewService(userRepository)
+	userHandler := handler.NewUserHandler(userService)
 
-	var users []user.User
-	length := len(users)
+	router := gin.Default()
 
-	fmt.Println(length) // akan kosong
+	api := router.Group("/api/v1")
 
-	db.Find(&users)
+	api.POST("/users", userHandler.RegisterUser)
 
-	length = len(users)
-	fmt.Println(length)
-
-	for _, user := range users {
-		fmt.Println(user.Name)
-		fmt.Println(user.Email)
-		fmt.Println("===============")
-	}
-
+	router.Run()
 }
