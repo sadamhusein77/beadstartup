@@ -2,6 +2,7 @@ package user
 
 import "time"
 
+// representasi columns table in database
 type User struct {
 	ID             int
 	Name           string
