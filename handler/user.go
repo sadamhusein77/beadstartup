@@ -80,3 +80,46 @@ func (h *userHandler) Login(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 
 }
+
+func (h *userHandler) CheckEmailAvailability(c *gin.Context) {
+	var input user.CheckEmailInput
+
+	err := c.ShouldBindJSON(&input)
+	if err != nil {
+		errors := helper.FormatValidationError(err)
+		errorMessage := gin.H{"errors": errors}
+
+		response := helper.APIResponse("Check email availability failed", http.StatusUnprocessableEntity, "error", errorMessage)
+		c.JSON(http.StatusBadRequest, response)
+		return
+	}
+
+	IsEmailAvailable, err := h.userService.IsEmailAvailability(input)
+	if err != nil {
+		// Never expose err.Error(): it must not reveal whether the email
+		// exists. The real cause is already logged server-side in service.
+		if errors.Is(err, user.ErrInvalidCredentials) {
+			errorMessage := gin.H{"errors": user.ErrInvalidCredentials.Error()}
+			response := helper.APIResponse("Check email availability failed", http.StatusUnauthorized, "error", errorMessage)
+			c.JSON(http.StatusUnauthorized, response)
+			return
+		}
+		errorMessage := gin.H{"errors": "internal server error"}
+		response := helper.APIResponse("Check email availability failed", http.StatusInternalServerError, "error", errorMessage)
+		c.JSON(http.StatusInternalServerError, response)
+		return
+	}
+
+	data := gin.H{
+		"is_available": IsEmailAvailable,
+	}
+
+	metaMessage := "Email has been registered"
+	if IsEmailAvailable {
+		metaMessage = "Email is available"
+	}
+
+	response := helper.APIResponse(metaMessage, http.StatusOK, "success", data)
+
+	c.JSON(http.StatusOK, response)
+}

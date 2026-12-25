@@ -19,6 +19,7 @@ var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("dummy-password"), bcrypt.
 type Service interface {
 	RegisterUser(input RegisterUserInput) (User, error) // mewakilkan kata kerja dari real aktifitas user
 	Login(input LoginInput) (User, error)
+	IsEmailAvailability(input CheckEmailInput) (bool, error)
 }
 
 type service struct {
@@ -78,4 +79,20 @@ func (s *service) Login(input LoginInput) (User, error) {
 	}
 
 	return user, nil
+}
+
+func (s service) IsEmailAvailability(input CheckEmailInput) (bool, error) {
+	email := input.Email
+
+	user, err := s.repository.FindByEmail(email) // check ke db dengan param email yg diinput user
+	if err != nil {
+		slog.Error("check email availability failed", "error", err)
+		return false, fmt.Errorf("check email availability: %w", err)
+	}
+
+	if user.ID == 0 { // email belum pernah terregister
+		return true, nil
+	}
+
+	return false, nil
 }
