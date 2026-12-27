@@ -1,0 +1,40 @@
+package campaign
+
+import (
+	"gorm.io/gorm"
+)
+
+type Repository interface {
+	FindAll() ([]Campaign, error)
+	FindByUserID(userID int) ([]Campaign, error)
+}
+
+type repository struct {
+	db *gorm.DB // type data struct repository
+}
+
+func NewRepository(db *gorm.DB) *repository { // buat object baru repository struct dan nilai dbnya sesuai param db*gotm.DB
+	return &repository{db}
+}
+
+func (r *repository) FindAll() ([]Campaign, error) {
+	var campaigns []Campaign
+
+	err := r.db.Preload("CampaignImages", "campaign_image.is_primary = 1").Find(&campaigns).Error // tambahkan preload jika ingin ambil data dari table lain yg memiliki relasi format .Preload("nama table", "kondisi jika ada tapi gunakan nama table sesuai di db")
+
+	if err != nil {
+		return campaigns, err
+	}
+	return campaigns, nil
+}
+
+func (r *repository) FindByUserID(userID int) ([]Campaign, error) {
+	var campaigns []Campaign
+
+	err := r.db.Where("user_id = ?", userID).Preload("CampaignImages", "campaign_image.is_primary = 1").Find(&campaigns).Error // tambahkan preload jika ingin ambil data dari table lain yg memiliki relasi format .Preload("nama table", "kondisi jika ada tapi gunakan nama table sesuai di db")
+	if err != nil {
+		return campaigns, err
+	}
+
+	return campaigns, nil
+}
