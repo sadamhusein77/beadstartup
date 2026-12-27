@@ -1,0 +1,32 @@
+package handler
+
+import (
+	"be-adstartup/campaign"
+	"be-adstartup/helper"
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+)
+
+type campaignHandler struct {
+	service campaign.Service
+}
+
+func NewCampaignHandler(service campaign.Service) *campaignHandler {
+	return &campaignHandler{service}
+}
+
+func (h *campaignHandler) GetCampaigns(c *gin.Context) {
+	userID, _ := strconv.Atoi(c.Query("user_id")) // tangkap value dari queryparams can convert menjadi integer
+
+	campaigns, err := h.service.GetCampaigns(userID) // get campaign melalui service
+	if err != nil {                                  // jika error
+		response := helper.APIResponse("Failed to get campaign", http.StatusBadRequest, "error", nil)
+		c.JSON(http.StatusBadRequest, response)
+		return
+	}
+
+	response := helper.APIResponse("List of campaigns", http.StatusOK, "success", campaigns)
+	c.JSON(http.StatusOK, response)
+}
