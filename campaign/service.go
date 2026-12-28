@@ -1,7 +1,8 @@
 package campaign
 
 type Service interface {
-	GetCampaigns(userID int) ([]Campaign, error)
+	GetCampaigns(userID int) ([]Campaign, error) // tidak perlu input karena queryParams bisa ambil melalui gin conttext c.Query
+	GetCampaignByID(input GetCampaignDetailInput) (Campaign, error)
 }
 
 type service struct {
@@ -29,4 +30,13 @@ func (s *service) GetCampaigns(userID int) ([]Campaign, error) {
 	}
 
 	return campaigns, nil
+}
+
+func (s *service) GetCampaignByID(input GetCampaignDetailInput) (Campaign, error) {
+	campaign, err := s.repository.FindByID(input.ID)
+	if err != nil {
+		return campaign, err
+	}
+
+	return campaign, nil
 }
