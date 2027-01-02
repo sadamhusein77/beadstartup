@@ -14,3 +14,9 @@ type CreateCampaignInput struct {
 	Perks            string `json:"perks" binding:"required"`
 	User             user.User
 }
+
+type CreateCampaignImageInput struct {
+	CampaignID int  `form:"campaign_id" binding:"required"` // form apabila formatnya form bukan json
+	IsPrimary  bool `form:"is_primary"`                     // form apabila formatnya form bukan json
+	User       user.User
+}
